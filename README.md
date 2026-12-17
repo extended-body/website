@@ -12,19 +12,17 @@ Or without Docker: `python3 -m http.server -d public 8080`. You need a server be
 
 ## Deploy on the VPS (nginx-proxy-manager)
 
-nginx-proxy-manager (NPM) runs on the host network, so it can't reach containers by name. The site publishes its port on the host's loopback only (`127.0.0.1:8080`), and NPM forwards there. Nothing is exposed on the public interface.
+nginx-proxy-manager (NPM) runs on the host network, so it can't reach containers by name. The site publishes its port on the host's loopback only, and NPM forwards there. Nothing is exposed on the public interface.
 
 1. **Start the site:**
    ```sh
    git clone <this repo> extended-body-website && cd extended-body-website
-   ss -ltn | grep :8080          # if anything is already on 8080: cp .env.example .env and set HOST_PORT
+   cp .env.example .env
    docker compose up -d --build
-   docker compose ps             # should show (healthy) after a few seconds
-   curl -sI http://127.0.0.1:8080/ | head -1   # HTTP/1.1 200 OK
    ```
 2. **Add a Proxy Host in NPM:**
    - Domain: `extendedbody.com` (add `www.extendedbody.com` too if you want it)
-   - Scheme: `http`, Forward Hostname: `127.0.0.1`, Forward Port: `8080` (or your `HOST_PORT`)
+   - Scheme: `http`, Forward Hostname: `127.0.0.1`, Forward Port: your `HOST_PORT`
    - Turn on *Block Common Exploits*
    - SSL tab: request a Let's Encrypt certificate, then turn on *Force SSL*, *HTTP/2* and *HSTS*
 
