@@ -12,29 +12,23 @@ Or without Docker: `python3 -m http.server -d public 8080`. You need a server be
 
 ## Deploy on the VPS (nginx-proxy-manager)
 
-The container doesn't publish any ports. It joins the Docker network nginx-proxy-manager (NPM) is on, and NPM reaches it by container name.
+nginx-proxy-manager (NPM) runs on the host network, so it can't reach containers by name. The site publishes its port on the host's loopback only (`127.0.0.1:8080`), and NPM forwards there. Nothing is exposed on the public interface.
 
-1. **Find NPM's network** on the VPS:
-   ```sh
-   docker ps --format '{{.Names}}' | grep -i proxy        # find the NPM container
-   docker inspect <npm-container> --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'
-   ```
-2. **Configure and start:**
+1. **Start the site:**
    ```sh
    git clone <this repo> extended-body-website && cd extended-body-website
-   cp .env.example .env          # set PROXY_NETWORK to the network from step 1
+   ss -ltn | grep :8080          # if anything is already on 8080: cp .env.example .env and set HOST_PORT
    docker compose up -d --build
    docker compose ps             # should show (healthy) after a few seconds
+   curl -sI http://127.0.0.1:8080/ | head -1   # HTTP/1.1 200 OK
    ```
-3. **Add a Proxy Host in NPM:**
+2. **Add a Proxy Host in NPM:**
    - Domain: `extendedbody.com` (add `www.extendedbody.com` too if you want it)
-   - Scheme: `http`, Forward Hostname: `extended-body-website`, Forward Port: `8080`
+   - Scheme: `http`, Forward Hostname: `127.0.0.1`, Forward Port: `8080` (or your `HOST_PORT`)
    - Turn on *Block Common Exploits*
    - SSL tab: request a Let's Encrypt certificate, then turn on *Force SSL*, *HTTP/2* and *HSTS*
 
 **To update:** `git pull && docker compose up -d --build`. HTML, CSS and JS revalidate on every request (ETag), so visitors get the new version right away.
-
-If NPM can't share a Docker network with the site (for example, NPM isn't running in Docker), uncomment the `ports:` block in `docker-compose.yml` and point NPM at the host instead.
 
 ### Hardening already in place
 - Runs as a non-root user with a read-only root filesystem (only `/tmp` is writable), all Linux capabilities dropped, and `no-new-privileges`
