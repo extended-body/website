@@ -1,0 +1,26 @@
+# Extended Body website.
+# Joins the Docker network nginx-proxy-manager lives on, so NPM can reach it by
+# container name: Forward Hostname = extended-body-website, Forward Port = 8080.
+services:
+  website:
+    build: .
+    image: extended-body-website:latest
+    container_name: extended-body-website
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+    # Only if NPM can't share a Docker network with this container:
+    # ports:
+    #   - "127.0.0.1:8080:8080"
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?Set PROXY_NETWORK in .env to the Docker network nginx-proxy-manager is on (see README)}

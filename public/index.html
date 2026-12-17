@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Extended Body — Linking humans to robots</title>
+  <meta name="description" content="Extended Body is a robotics laboratory building new ways for humans to interact with robots. Our mission: a complete avatar, an artificial being totally linked to its pilot.">
+  <meta name="theme-color" content="#f8f9fa">
+  <meta name="color-scheme" content="light">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <link rel="canonical" href="https://extendedbody.com/">
+
+  <!-- Social cards (link previews need absolute URLs) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://extendedbody.com/">
+  <meta property="og:site_name" content="Extended Body">
+  <meta property="og:title" content="Extended Body — Linking humans to robots">
+  <meta property="og:description" content="We are building the link between a human mind and a machine body. Final mission: the complete avatar.">
+  <meta property="og:image" content="https://extendedbody.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="/fonts/noto-serif-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/models/logo.stl" as="fetch" crossorigin>
+  <link rel="stylesheet" href="/css/palette.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a class="brand" href="#top">Extended Body</a>
+    <nav class="nav__menu" id="nav-menu" aria-label="Primary">
+      <a href="#mission">Mission</a>
+      <a href="#interface">Interface</a>
+      <a href="#avatar">Avatar</a>
+      <a href="#contacts">Contacts</a>
+    </nav>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu">Menu</button>
+    <!-- The logo in steel, rendered from models/logo.stl. The flat SVG shows until WebGL takes over, or if it can't. -->
+    <div class="logo" aria-hidden="true">
+      <img src="/logo.svg" alt="">
+      <canvas id="logo-canvas" data-model="/models/logo.stl"></canvas>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div>
+        <p class="kicker"><i class="dot" aria-hidden="true"></i>Human–robot interface laboratory</p>
+        <h1 class="hero__title">
+          <span>Linking</span>
+          <span><mark>humans</mark></span>
+          <span>to robots</span>
+        </h1>
+      </div>
+      <div>
+        <p class="hero__lead">We are building the link between a human mind and a machine body, until piloting a robot feels like being one.</p>
+        <p class="actions"><a class="btn" href="#mission">Read the mission <span aria-hidden="true">↓</span></a></p>
+      </div>
+    </section>
+
+    <!-- ============ 01 · MISSION ============ -->
+    <section class="section" id="mission">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__label"><b>01</b><span>Mission</span></p>
+          <h2 class="head__title"><mark>Life</mark> was the first machine</h2>
+        </header>
+        <div class="split">
+          <p class="lead">Four billion years ago, matter learned to copy itself. Then it learned to sense, to move, to remember.</p>
+          <div class="prose">
+            <p>Life has always been a network. Cells signal to cells, organisms read their surroundings, whole ecosystems trade energy and information. Nature was building networks long before anyone had a word for one.</p>
+            <p>Nervous systems are the same idea folded into a body. Hands are that idea reaching out. Tools are that idea reaching further. Every chapter of life has pushed in one direction: capture more energy, process more information, extend further into the world.</p>
+            <p>Robots are not foreign to that story. <strong>They are its next chapter.</strong></p>
+          </div>
+        </div>
+        <blockquote class="quote">
+          <p>Technology is not the opposite of nature. <mark>It is nature, accelerating.</mark></p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ============ 02 · INTERFACE ============ -->
+    <section class="section" id="interface">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__label"><b>02</b><span>Interface</span></p>
+          <h2 class="head__title">The link is the bottleneck</h2>
+        </header>
+        <div class="split">
+          <p class="lead">We have built machines stronger, faster and more precise than any human body. And we still talk to them through sticks, buttons and flat screens.</p>
+          <div class="prose">
+            <p>Everything the body knows, its sense of weight, texture, balance and effort, is lost at the interface. The robot can't feel what you intend. You can't feel its world.</p>
+            <p>This isn't a robotics problem. It is a bandwidth problem. <strong>Bandwidth problems get solved.</strong></p>
+          </div>
+        </div>
+        <p class="verdict"><span>We are not limited by robots.</span> We are limited by the link.</p>
+      </div>
+    </section>
+
+    <!-- ============ 03 · AVATAR ============ -->
+    <section class="section" id="avatar">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__label"><b>03</b><span>Avatar</span></p>
+          <h2 class="head__title">The complete avatar</h2>
+        </header>
+        <div class="split">
+          <p class="lead">Our final mission: a complete avatar. An artificial being so totally linked to its pilot that the boundary between them dissolves.</p>
+          <div class="prose">
+            <p>Not a tool you hold. Not a robot you command. A body you inhabit: one that sees what you would see, feels what you would feel, and moves the moment you mean to move.</p>
+            <p>Distance stops mattering. Danger stops mattering. Scale stops mattering. A surgeon in one city, operating in another. A rescuer walking into the fire without burning.</p>
+          </div>
+        </div>
+
+        <ol class="stages">
+          <li class="stage">
+            <p class="stage__sync"><span>Sync</span><b>10%</b></p>
+            <span class="bar bar--machine"><i style="--v:.1"></i></span>
+            <h3 class="stage__title">Control</h3>
+            <p>You command, it obeys. Joysticks, menus, scripts. The pilot stays outside the machine, translating every intention into buttons.</p>
+          </li>
+          <li class="stage">
+            <p class="stage__sync"><span>Sync</span><b>40%</b></p>
+            <span class="bar bar--machine"><i style="--v:.4"></i></span>
+            <h3 class="stage__title">Presence</h3>
+            <p>You see through its eyes and move its arms with your own. Distance collapses. The machine becomes a place you can be.</p>
+          </li>
+          <li class="stage">
+            <p class="stage__sync"><span>Sync</span><b>70%</b></p>
+            <span class="bar bar--machine"><i style="--v:.7"></i></span>
+            <h3 class="stage__title">Embodiment</h3>
+            <p>Contact, weight and effort flow back into your body. The brain stops treating the machine as a tool and starts mapping it as a limb.</p>
+          </li>
+          <li class="stage stage--final">
+            <p class="stage__sync"><span>Sync</span><b>100%</b></p>
+            <span class="bar"><i style="--v:1"></i></span>
+            <h3 class="stage__title">Avatar</h3>
+            <p>Intent becomes action with nothing in between. You don't operate the body. For as long as the link holds, <strong>you are the body.</strong></p>
+          </li>
+        </ol>
+
+        <p class="linked"><i class="dot" aria-hidden="true"></i>Link established. One human. Any body. Anywhere.</p>
+      </div>
+    </section>
+
+    <!-- ============ 04 · CONTACTS ============ -->
+    <section class="section" id="contacts">
+      <div class="wrap">
+        <header class="head">
+          <p class="head__label"><b>04</b><span>Contacts</span></p>
+          <h2 class="head__title">Follow the link</h2>
+        </header>
+        <ul class="links">
+          <li>
+            <a href="https://huggingface.co/extended-body">
+              <span class="links__name">Hugging Face</span>
+              <span class="links__url">huggingface.co/extended-body</span>
+              <span class="links__arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/extended-body">
+              <span class="links__name">GitHub</span>
+              <span class="links__url">github.com/extended-body</span>
+              <span class="links__arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <img class="footer__logo" src="/logo.svg" alt="" width="47" height="25">
+      <p>Extended Body — Linking humans to robots</p>
+      <p>© <span id="year">2026</span></p>
+    </div>
+  </footer>
+</body>
+</html>

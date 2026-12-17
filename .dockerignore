@@ -1,0 +1,4 @@
+# Whitelist: only the site and its server config go into the image.
+*
+!public/
+!nginx/
