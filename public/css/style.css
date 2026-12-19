@@ -238,7 +238,8 @@ mark {
 .links__name { font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1; }
 .links__url { color: var(--iron-grey); text-transform: none; letter-spacing: .06em; }
 .links a:hover .links__url { color: var(--carbon-black); }
-.links__arrow { font-size: 1.6rem; line-height: 1; }
+/* Drawn as SVG: phones render the ↗ character as an emoji */
+.links__arrow { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; }
 @media (max-width: 640px) {
   .links a { grid-template-columns: minmax(0, 1fr) auto; }
   .links__url { grid-row: 2; }
@@ -247,9 +248,10 @@ mark {
 
 /* ---------- Footer ---------- */
 .footer { border-top: 1px solid var(--alabaster-grey); color: var(--iron-grey); }
-.footer__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding-block: 2rem; }
-.footer__logo { width: 47px; height: auto; }
+.footer__inner { display: flex; align-items: center; gap: 2rem; padding-block: 2rem; white-space: nowrap; }
+.footer__logo { flex: none; width: 47px; height: auto; }
 .footer__inner p:last-child { margin-left: auto; }
+@media (max-width: 640px) { .footer__tagline { display: none; } }
 
 /* ---------- 404 ---------- */
 .lost { min-height: calc(100svh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; padding-block: 4rem; }
