@@ -23,6 +23,22 @@ if (toggle && menu) {
   window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 }
 
+// ---------- Blog posts: reading progress ----------
+const sync = document.querySelector('.sync');
+if (sync) {
+  const post = document.querySelector('.post');
+  const value = sync.querySelector('b');
+  const update = () => {
+    const end = post.offsetTop + post.offsetHeight - window.innerHeight;
+    const v = end > 0 ? Math.min(Math.max(window.scrollY / end, 0), 1) : 1;
+    sync.style.setProperty('--v', v);
+    value.textContent = `${Math.round(v * 100)}%`;
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
 // ---------- Footer year ----------
 const year = document.getElementById('year');
 if (year) year.textContent = String(new Date().getFullYear());

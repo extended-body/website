@@ -1,19 +1,36 @@
 # Extended Body website.
-# nginx-proxy-manager runs with network_mode: host, so it reaches this container
+# nginx-proxy-manager runs with network_mode: host, so it reaches the website container
 # through a port published on the host's loopback only (never the public interface):
 # Forward Hostname = 127.0.0.1, Forward Port = HOST_PORT (8080 by default).
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
 services:
   website:
+    <<: *hardening
     build: .
     image: extended-body-website:latest
     container_name: extended-body-website
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
     ports:
       - "127.0.0.1:${HOST_PORT:-8080}:8080"
+
+  # Serves /blog. Reachable only through the website's nginx.
+  blog:
+    <<: *hardening
+    build: ./blog
+    image: extended-body-blog:latest
+    container_name: extended-body-blog
+    init: true
+    volumes:
+      - blog-data:/data
+
+volumes:
+  # The SQLite file with the view counts.
+  blog-data:

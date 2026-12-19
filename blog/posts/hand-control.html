@@ -1,0 +1,87 @@
+<!--
+title: Steering a robot arm with a bare hand and two words
+published: 2026-12-19
+updated: 2026-12-19
+description: Say "link" and the arm rises. Move your hand in front of the webcam and the gripper moves with it. Close your fist and the gripper closes. Say "stop" and the arm folds itself away.
+-->
+<p>Say "link" and the arm rises. Move your hand in front of the webcam and the gripper moves with it. Close your fist and the gripper closes. Say "stop" and the arm folds itself away.</p>
+<p>There is no glove, no controller and no depth camera, only a laptop, its webcam and microphone, and an <a href="https://huggingface.co/docs/lerobot/so101">SO-101</a>. Everything runs on the laptop, including the vision model that finds your hand.</p>
+<p>This post explains how it works. The code is <a href="https://github.com/extended-body/so101-control">on GitHub</a>, and the script to start from is <code>hand_ee_control.py</code>.</p>
+
+<h2>A window in front of the arm</h2>
+<p>We treat the webcam image as a window onto a vertical plane in front of the arm. Each point in the image stands for one fixed point in that plane. The gripper goes where your palm is, so if you draw a circle in the air, it draws a circle too.</p>
+<p>Some places in the image are out of the arm's reach. The screen shows that boundary as a thin outline, your palm as a dot, and the gripper as a ring that widens as it opens.</p>
+
+<h2>Training a model to see open and closed hands</h2>
+<p>The arm needs to know two things about your hand: where it is, and whether it is open. We wanted one small model to answer both, so we trained <a href="https://huggingface.co/extended-body/LFM2.5-VL-450M-Hand-Analysis">LFM2.5-VL-450M-Hand-Analysis</a>, a vision-language model with 450 million parameters. Ask it to "Detect all hands in the image." and it replies with JSON:</p>
+<pre><code>[{"label": "hand", "bbox": [0.674, 0.406, 0.848, 0.514], "state": "closed"}]</code></pre>
+<p>We started from <a href="https://huggingface.co/luksamuk/LFM2.5-VL-450M-Hand-Tracking">LFM2.5-VL-450M-Hand-Tracking</a>, luksamuk's fine-tune of a <a href="https://huggingface.co/LiquidAI">Liquid AI</a> model. It could already draw boxes around hands, but all its hand examples were photos of fists. It had never been taught open hands, and it had no notion of open or closed.</p>
+<p>For training data we used a <a href="https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p">public sample of HaGRID</a>, a dataset of people making hand gestures. We took equal numbers of open hands and fists, and added frames with no hand so the model would also learn when to answer "nothing here". That gave us 3,683 images of 2,105 people, with 15% of the people set aside for testing.</p>
+<p>We fine-tuned with LoRA, which trains a small set of added weights and leaves the original ones alone. Here that meant 6 million parameters, 1.3% of the model. Training took about 22 minutes on an Apple M5.</p>
+<p>We then compared both models on 400 images of people who were not in our training set:</p>
+<div class="table">
+  <table>
+    <thead>
+      <tr><td></td><th scope="col">Starting model</th><th scope="col">Our model</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Hands found</th><td>86.8%</td><td><strong>94.4%</strong></td></tr>
+      <tr><th scope="row">Predicted boxes that are on a hand</th><td>83.9%</td><td><strong>94.4%</strong></td></tr>
+      <tr><th scope="row">Open or closed correct, on found hands</th><td>not supported</td><td><strong>99.3%</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>These are posed photos, not live video, so expect lower numbers with your own camera and lighting.</p>
+
+<h2>Keeping up with a moving hand</h2>
+<p>On an Apple M5, the model takes about 200 ms per webcam frame. That is fast for a vision-language model, but a gripper that updated five times a second would lag and jerk. So we split the work in two:</p>
+<ul>
+  <li><strong>The model finds the hand.</strong> Its answers are slow and slightly off, but the errors don't build up.</li>
+  <li><strong>Optical flow follows it.</strong> Between answers, we track the texture of your palm from one webcam frame to the next. This is fast and smooth, but small errors add up over time.</li>
+</ul>
+<p>Each model answer describes a frame that is already old. We therefore compare it with where the tracker had the palm <em>in that same frame</em>, then shift the current position by 35% of the difference. The model corrects the drift without dragging the gripper back to where your hand used to be.</p>
+<p>Two more details make the tracking steadier:</p>
+<ul>
+  <li><strong>Zooming in.</strong> The model's boxes are off by a few percent of whatever image it sees. Once we know roughly where the hand is, we send a crop around it instead of the full frame, and the same percentage becomes a much smaller distance.</li>
+  <li><strong>Following the palm, not the box.</strong> When you make a fist, the box around your hand shrinks and its center drops. We estimate the palm's position differently for open and closed hands, so the gripper doesn't dip each time you grab something.</li>
+</ul>
+<p>The gripper opens or closes only after two detections in a row agree, so a single misread frame can't make it drop an object.</p>
+
+<h2>Two words, treated differently</h2>
+<p><a href="https://huggingface.co/distil-whisper/distil-large-v3.5">Distil-Whisper</a> listens for the two commands, also on the laptop. Whisper models normally process 30 seconds of audio at a time, however short the speech. Our commands last a second or two, so we cut that window to 10 seconds to get answers sooner.</p>
+<p>The two words carry different risks, so they follow different rules:</p>
+<ul>
+  <li><strong>"link" is hard to trigger.</strong> It counts only when it is all you say. Mentioning it in a sentence moves nothing.</li>
+  <li><strong>"stop" is easy to trigger.</strong> It works in the middle of a sentence, even before you finish talking. While the arm is following you, a 0.5% suspicion that you started with "stop" is enough.</li>
+</ul>
+<p>This means a word like "top" may occasionally fold the arm. We accept that, because a needless fold is a nuisance and a missed "stop" is a danger. A high beep confirms "link" and a low one confirms "stop", so you don't have to look at the screen.</p>
+
+<h2>Turning a hand into smooth motion</h2>
+<p>Hands are quick and a little shaky, and motors have limits. Fifty times a second, the control loop turns the palm's position into a motor command in four steps:</p>
+<ol>
+  <li><strong>Smooth the target.</strong> A light filter takes out the jitter.</li>
+  <li><strong>Limit speed and acceleration.</strong> The gripper speeds up gradually, tops out at 25 cm/s and brakes in time to stop on the target.</li>
+  <li><strong>Choose a posture.</strong> Many combinations of joint angles put the gripper in the same place. We calculate one directly from the arm's geometry, keeping the gripper as close to pointing straight down as the joints comfortably allow. The same place always gives the same posture, so the arm can't slowly twist itself into an awkward one.</li>
+  <li><strong>Keep the joints together.</strong> If one joint can't keep up, they all slow down, so the arm doesn't bend into a shape nobody asked for.</li>
+</ol>
+
+<h2>When something goes wrong</h2>
+<ul>
+  <li>If no hand is detected for 0.8 seconds, the arm comes to rest.</li>
+  <li>If the model's answer can't be read, it counts as "no hand". The arm never guesses.</li>
+  <li>If the microphone delivers only silence, the script refuses to start, because it would never hear "stop".</li>
+  <li>If any loop ends, they all do.</li>
+</ul>
+<p>None of this replaces an emergency stop. The arm can't sense what is around it, and its motors let go when the script ends, so a raised arm drops. Say "stop" before you quit, and keep the power switch within reach.</p>
+
+<h2>Try it</h2>
+<p>You need an assembled SO-101 follower arm, Python 3.12, and a Mac or Linux computer with a webcam and a microphone. On a Mac with Homebrew:</p>
+<pre><code>git clone https://github.com/extended-body/so101-control.git
+cd so101-control
+pip install -r requirements.txt
+cp .env.example .env    # then fill in your arm's serial port and id
+brew install llama.cpp
+python3 hand_ee_control.py</code></pre>
+<p>On Linux, install <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> your usual way. The first run downloads about 3.6 GB of models. After that, clear some space around the arm and say "link".</p>
+<p>The <a href="https://huggingface.co/extended-body/LFM2.5-VL-450M-Hand-Analysis">model</a> is also available on its own, along with the code we used to train it. If you build something with it, we would love to see it.</p>
+<p>At Extended Body we want piloting a robot to feel like being one. This is an early step, but you can already raise your hand and watch a machine raise its own.</p>

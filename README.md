@@ -3,12 +3,11 @@
 ## Preview locally
 
 ```sh
-docker build -t extended-body-website .
-docker run --rm -p 8080:8080 extended-body-website
+docker compose up --build
 # open http://localhost:8080
 ```
 
-Or without Docker: `python3 -m http.server -d public 8080`. You need a server because the JS is ES modules, which won't load from `file://`.
+Or without Docker, and without the blog: `python3 -m http.server -d public 8080`. You need a server because the JS is ES modules, which won't load from `file://`.
 
 ## Deploy on the VPS (nginx-proxy-manager)
 
@@ -28,12 +27,32 @@ nginx-proxy-manager (NPM) runs on the host network, so it can't reach containers
 
 **To update:** `git pull && docker compose up -d --build`. HTML, CSS and JS revalidate on every request (ETag), so visitors get the new version right away.
 
+View counts live in the `blog-data` Docker volume and survive updates. `docker compose down -v` deletes them.
+
 ### Hardening already in place
-- Runs as a non-root user with a read-only root filesystem (only `/tmp` is writable), all Linux capabilities dropped, and `no-new-privileges`
+- Both containers run as a non-root user with a read-only root filesystem (only `/tmp` and the blog's `/data` are writable), all Linux capabilities dropped, and `no-new-privileges`
 - Strict Content-Security-Policy (`script-src 'self'`), `X-Frame-Options: DENY`, `nosniff` and a tight Permissions-Policy
 - Real client IPs in the logs (`X-Forwarded-For` is trusted from Docker's private ranges)
 - `/healthz` endpoint, used by the Docker `HEALTHCHECK`
-- Dotfiles are never served, and the image contains only `public/` and `nginx/`
+- Dotfiles are never served, and the website image contains only `public/` and `nginx/`
+
+## Blog
+
+nginx sends `/blog` to a small Python service (`blog/app.py`, standard library only) that puts the posts inside `blog/page.html` and counts views in SQLite.
+
+**To publish a post**, add `blog/posts/<slug>.html` and redeploy. It appears at `/blog/<slug>` and in the list at `/blog`. The file starts with its details in a comment, followed by the article's HTML, without the title:
+
+```html
+<!--
+title: My post
+published: 2026-12-19
+updated: 2026-12-19
+description: Shown in the list and in link previews.
+-->
+<p>First paragraph.</p>
+```
+
+When you edit a post, change `updated` too. Images go in `public/`. Links inside posts open in a new tab automatically. Every page load counts as a view, except those from known bots.
 
 ## Editing notes
 
